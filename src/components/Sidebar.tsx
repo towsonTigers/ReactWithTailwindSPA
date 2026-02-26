@@ -1,51 +1,68 @@
-// Toggle the visibility of a dropdown menu
-const toggleDropdown = (dropdown: HTMLElement, menu: HTMLElement, isOpen: boolean): void => {
-   dropdown.classList.toggle("open", isOpen);
-   menu.style.height = isOpen ? `${menu.scrollHeight}px` : "0px";
-};
-
-// Close all open dropdowns
-const closeAllDropdowns = () => {
-   document.querySelectorAll(".dropdown-container.open").forEach((openDropdown) => {
-     if (!(openDropdown instanceof HTMLElement)) return; 
-     const menu = openDropdown.querySelector(".dropdown-menu");
-     if (!(menu instanceof HTMLElement)) return;
-     toggleDropdown(openDropdown, menu, false); 
-    });
-};
-
-// Attach click event to all dropdown toggles
-document.querySelectorAll(".dropdown-toggle").forEach((dropdownToggle) => {
-  dropdownToggle.addEventListener("click", (e) => {
-    e.preventDefault();
-
-    const dropdown = dropdownToggle.closest(".dropdown-container");
-    if (!(dropdown instanceof HTMLElement)) return;
-
-    const menu = dropdown.querySelector(".dropdown-menu");
-
-    if (!(menu instanceof HTMLElement)) return;
-    const isOpen = dropdown.classList.contains("open");
-
-    closeAllDropdowns(); // Close all open dropdowns
-    toggleDropdown(dropdown, menu, !isOpen); // Toggle current dropdown visibility
-  });
-});
-
-// Attach click event to sidebar toggle buttons
-document.querySelectorAll(".sidebar-toggler, .sidebar-menu-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    closeAllDropdowns(); // Close all open dropdowns
-
-    // Toggle collapsed class on sidebar
-    const sidebar = document.querySelector(".sidebar");
-    if (sidebar instanceof HTMLElement) {
-       sidebar.classList.toggle("collapsed"); 
-    }
-  });
-});
+import { useEffect } from "react";
 
 export default function Sidebar() {
+  useEffect(() => {
+    const toggleDropdown = (
+      dropdown: HTMLElement,
+      menu: HTMLElement,
+      isOpen: boolean
+    ) => {
+      dropdown.classList.toggle("open", isOpen);
+      menu.style.height = isOpen ? `${menu.scrollHeight}px` : "0px";
+    };
+
+    const closeAllDropdowns = () => {
+      document.querySelectorAll(".dropdown-container.open").forEach((openDropdown) => {
+        if (!(openDropdown instanceof HTMLElement)) return;
+        const menu = openDropdown.querySelector(".dropdown-menu");
+        if (!(menu instanceof HTMLElement)) return;
+        toggleDropdown(openDropdown, menu, false);
+      });
+    };
+
+    const dropdownToggles = document.querySelectorAll(".dropdown-toggle");
+    dropdownToggles.forEach((dropdownToggle) => {
+      if (!(dropdownToggle instanceof HTMLElement)) return;
+
+      dropdownToggle.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        const dropdown = dropdownToggle.closest(".dropdown-container");
+        if (!(dropdown instanceof HTMLElement)) return;
+
+        const menu = dropdown.querySelector(".dropdown-menu");
+        if (!(menu instanceof HTMLElement)) return;
+
+        const isOpen = dropdown.classList.contains("open");
+
+        closeAllDropdowns();
+        toggleDropdown(dropdown, menu, !isOpen);
+      });
+    });
+
+    const sidebarButtons = document.querySelectorAll(".sidebar-toggler, .sidebar-menu-button");
+    sidebarButtons.forEach((button) => {
+      if (!(button instanceof HTMLElement)) return;
+
+      button.addEventListener("click", () => {
+        closeAllDropdowns();
+        const sidebar = document.querySelector(".sidebar");
+        if (sidebar instanceof HTMLElement) {
+          sidebar.classList.toggle("collapsed");
+        }
+      });
+    });
+
+    // Cleanup listeners when component unmounts
+    return () => {
+      dropdownToggles.forEach((el) => {
+        el.replaceWith(el.cloneNode(true));
+      });
+      sidebarButtons.forEach((el) => {
+        el.replaceWith(el.cloneNode(true));
+      });
+    };
+  }, []);
   return (
     <aside className="sidebar"> 
       <header className="sidebar-header">
@@ -160,5 +177,5 @@ export default function Sidebar() {
         </ul>
       </nav>
     </aside>
-  );
+  );  
 }
