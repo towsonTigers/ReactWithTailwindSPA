@@ -24,7 +24,8 @@ export default function App() {
     <div className="app-container">
       <Header />
       <div className="main-layout">
-        <Sidebar onNavigate={setPage} />
+        <Sidebar />
+        {/* <Sidebar onNavigate={setPage} /> */}
         <main className="content">{renderPage()}</main>
       </div>
       <Footer />
